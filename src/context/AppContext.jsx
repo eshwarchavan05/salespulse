@@ -1,0 +1,101 @@
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { SAMPLE_DATA } from '../data/generateData';
+import { getAvailableYears } from '../utils/dataUtils';
+
+const AppContext = createContext(null);
+
+export function AppProvider({ children }) {
+  const [user, setUser] = useState(() => {
+    const stored = localStorage.getItem('sp_user');
+    return stored ? JSON.parse(stored) : null;
+  });
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('sp_dark') === 'true');
+  const [data, setData] = useState(SAMPLE_DATA);
+  const [uploadedData, setUploadedData] = useState(null);
+  const [cleanedData, setCleanedData] = useState(null);
+  const [savedReports, setSavedReports] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('sp_reports') || '[]'); } catch { return []; }
+  });
+  const [dateRange, setDateRange] = useState({ start: '2022-01-01', end: '2024-12-31' });
+  const [selectedYear, setSelectedYear] = useState('all');
+  const [notifications, setNotifications] = useState([
+    { id: 1, text: 'Q4 2024 report is ready', time: '2 min ago', read: false },
+    { id: 2, text: 'New data upload completed', time: '1 hr ago', read: false },
+    { id: 3, text: 'Revenue target hit for November', time: '3 hr ago', read: true },
+  ]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    localStorage.setItem('sp_dark', darkMode);
+  }, [darkMode]);
+
+  const login = useCallback((email, remember) => {
+    const u = { email, name: email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, c => c.toUpperCase()), avatar: email[0].toUpperCase() };
+    setUser(u);
+    if (remember) localStorage.setItem('sp_user', JSON.stringify(u));
+  }, []);
+
+  const logout = useCallback(() => {
+    setUser(null);
+    localStorage.removeItem('sp_user');
+  }, []);
+
+  const activeData = cleanedData || uploadedData || data;
+  const availableYears = useMemo(() => getAvailableYears(activeData), [activeData]);
+
+  useEffect(() => {
+    if (!uploadedData && !cleanedData) return;
+    const years = getAvailableYears(activeData);
+    if (!years.length) return;
+    setDateRange({
+      start: `${years[years.length - 1]}-01-01`,
+      end: `${years[0]}-12-31`,
+    });
+    setSelectedYear(prev => {
+      if (prev === 'all') return prev;
+      return years.includes(parseInt(prev, 10)) ? prev : 'all';
+    });
+  }, [uploadedData, cleanedData]);
+
+  const filteredData = activeData.filter(row => {
+    if (selectedYear !== 'all') {
+      const y = new Date(row.date).getFullYear();
+      if (isNaN(y)) return false;
+      return y === parseInt(selectedYear);
+    }
+    return true;
+  });
+
+  const saveReport = useCallback((report) => {
+    const reports = [...savedReports, { ...report, id: Date.now(), savedAt: new Date().toISOString() }];
+    setSavedReports(reports);
+    localStorage.setItem('sp_reports', JSON.stringify(reports));
+  }, [savedReports]);
+
+  const markNotificationRead = useCallback((id) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  }, []);
+
+  return (
+    <AppContext.Provider value={{
+      user, login, logout,
+      darkMode, setDarkMode,
+      data, setData,
+      uploadedData, setUploadedData,
+      cleanedData, setCleanedData,
+      activeData, filteredData, availableYears,
+      savedReports, saveReport,
+      dateRange, setDateRange,
+      selectedYear, setSelectedYear,
+      notifications, markNotificationRead,
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used within AppProvider');
+  return ctx;
+}

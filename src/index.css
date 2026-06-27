@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #F8FAFC;
+    color: #1F2937;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dark body { background-color: #0F172A; color: #F1F5F9; }
+}
+
+@layer components {
+  .card { @apply bg-white rounded-card shadow-card border border-border-color; }
+  .dark .card { @apply bg-slate-800 border-slate-700; }
+  .btn-primary { @apply bg-accent text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-teal-700 transition-colors duration-150; }
+  .btn-secondary { @apply bg-white text-secondary border border-border-color px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-50 transition-colors duration-150; }
+  .label { @apply text-xs font-medium text-gray-500 uppercase tracking-wider; }
+  .input { @apply w-full border border-border-color rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent; }
+  .dark .input { @apply bg-slate-700 border-slate-600 text-white placeholder-slate-400; }
+  .sidebar-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all duration-150 cursor-pointer; }
+  .sidebar-link.active { @apply bg-teal-50 text-accent; }
+  .dark .sidebar-link { @apply text-slate-400 hover:bg-slate-700 hover:text-white; }
+  .dark .sidebar-link.active { @apply bg-teal-900/30 text-teal-400; }
+  .stat-card { @apply card p-5 hover:shadow-card-hover transition-shadow duration-200; }
+  .page-title { @apply text-xl font-semibold text-primary; }
+  .dark .page-title { @apply text-white; }
+  .section-title { @apply text-base font-semibold text-primary mb-1; }
+  .dark .section-title { @apply text-white; }
+  .text-muted { @apply text-gray-500 text-sm; }
+  .dark .text-muted { @apply text-slate-400; }
+  .badge { @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium; }
+  .badge-success { @apply badge bg-green-100 text-success; }
+  .badge-warning { @apply badge bg-amber-100 text-warning; }
+  .badge-danger { @apply badge bg-red-100 text-danger; }
+  .badge-accent { @apply badge bg-teal-100 text-accent; }
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+.recharts-tooltip-wrapper { font-family: 'Inter', sans-serif !important; }
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+.dark .skeleton {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+}
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.data-table th { @apply text-left text-xs font-medium text-gray-500 uppercase tracking-wider py-3 px-4; }
+.data-table td { @apply py-3 px-4 text-sm text-gray-700 border-t border-gray-100; }
+.dark .data-table td { @apply text-slate-300 border-slate-700; }
+.data-table tr:hover td { @apply bg-gray-50; }
+.dark .data-table tr:hover td { @apply bg-slate-700/50; }
