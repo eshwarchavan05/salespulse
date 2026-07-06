@@ -57,7 +57,7 @@ function parseDateValue(val) {
     if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];
   }
 
-  const slash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  const slash = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (slash) {
     const [, a, b, y] = slash;
     const asUS = new Date(`${y}-${a.padStart(2, '0')}-${b.padStart(2, '0')}T12:00:00`);
