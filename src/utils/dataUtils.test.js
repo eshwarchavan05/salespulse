@@ -1,0 +1,77 @@
+import { describe, it, expect } from 'vitest';
+import {
+  normalizeUploadedData, asNumber, getKPIs, getMonthlyRevenue, getRegionalData,
+  getCategoryData, computeStats, getPeriodChange, normalizeCustomerType,
+} from './dataUtils';
+
+describe('normalizeUploadedData', () => {
+  it('maps column aliases and parses numbers and dates', () => {
+    const [row] = normalizeUploadedData([
+      { 'Order Date': '03/15/2024', Revenue: '$1,200.50', Qty: '3', Segment: 'repeat', Region: ' West ' },
+    ]);
+    expect(row.date).toBe('2024-03-15');
+    expect(row.sales).toBe(1200.5);
+    expect(row.quantity).toBe(3);
+    expect(row.customer_type).toBe('Returning');
+    expect(row.region).toBe('West');
+  });
+
+  it('defaults quantity and discount', () => {
+    const [row] = normalizeUploadedData([{ sales: '10' }]);
+    expect(row.quantity).toBe(1);
+    expect(row.discount).toBe(0);
+  });
+
+  it('reads day-first dates when the first part is above 12', () => {
+    const [row] = normalizeUploadedData([{ date: '25/12/2023' }]);
+    expect(row.date).toBe('2023-12-25');
+  });
+});
+
+describe('aggregations', () => {
+  const data = [
+    { date: '2024-01-10', sales: 100, profit: 20, region: 'East', product_category: 'Tech' },
+    { date: '2024-01-20', sales: 300, profit: 30, region: 'East', product_category: 'Office' },
+    { date: '2024-02-05', sales: 100, profit: -10, region: 'West', product_category: 'Tech' },
+  ];
+
+  it('KPIs', () => {
+    expect(getKPIs(data)).toEqual({ revenue: 500, profit: 40, orders: 3, aov: 166.67, margin: 8 });
+  });
+
+  it('monthly revenue', () => {
+    const m = getMonthlyRevenue(data);
+    expect(m[0]).toMatchObject({ month: 'Jan', revenue: 400, orders: 2 });
+    expect(m[1]).toMatchObject({ month: 'Feb', revenue: 100, orders: 1 });
+  });
+
+  it('regions sorted by revenue', () => {
+    expect(getRegionalData(data).map(r => r.region)).toEqual(['East', 'West']);
+  });
+
+  it('category contribution adds to 100', () => {
+    const total = getCategoryData(data).reduce((s, c) => s + c.contribution, 0);
+    expect(total).toBeCloseTo(100, 0);
+  });
+});
+
+describe('helpers', () => {
+  it('asNumber strips symbols', () => {
+    expect(asNumber('$-1,234.5')).toBe(-1234.5);
+    expect(asNumber('abc')).toBe(0);
+  });
+
+  it('computeStats', () => {
+    expect(computeStats([1, 2, 2, 3, 10])).toMatchObject({ mean: 3.6, median: 2, mode: 2, min: 1, max: 10, count: 5 });
+  });
+
+  it('getPeriodChange guards zero', () => {
+    expect(getPeriodChange(10, 0)).toBe(0);
+    expect(getPeriodChange(150, 100)).toBe(50);
+  });
+
+  it('normalizeCustomerType', () => {
+    expect(normalizeCustomerType('b2b')).toBe('Wholesale');
+    expect(normalizeCustomerType('')).toBe('New');
+  });
+});
