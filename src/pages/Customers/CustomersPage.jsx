@@ -7,7 +7,7 @@ import {
   BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
-import { getCustomerData, formatCurrency, formatNumber, asNumber, normalizeCustomerType } from '../../utils/dataUtils';
+import { getCustomerData, formatCurrency, formatNumber, asNumber, normalizeCustomerType, dateParts } from '../../utils/dataUtils';
 import { MdPeople, MdPersonAdd, MdRepeat, MdStar, MdShoppingBag } from 'react-icons/md';
 
 const PIE_COLORS = ['#0F766E', '#16A34A', '#D97706', '#2563EB'];
@@ -33,9 +33,9 @@ export default function CustomersPage() {
     const m = {};
     months.forEach(mo => { m[mo] = { month: mo, new: 0, returning: 0, vip: 0 }; });
     filteredData.forEach(r => {
-      const d = new Date(r.date);
-      if (isNaN(d.getTime())) return;
-      const mo = months[d.getMonth()];
+      const p = dateParts(r.date);
+      if (!p) return;
+      const mo = months[p.month];
       if (!m[mo]) return;
       const type = normalizeCustomerType(r.customer_type);
       if (type === 'New') m[mo].new++;

@@ -75,3 +75,11 @@ describe('helpers', () => {
     expect(normalizeCustomerType('')).toBe('New');
   });
 });
+
+describe('timezones', () => {
+  it('month and year come from the date string, not local time', () => {
+    const m = getMonthlyRevenue([{ date: '2024-03-01', sales: 5 }]);
+    expect(m[2].revenue).toBe(5);
+    expect(getMonthlyRevenue([{ date: '2024-01-01', sales: 5 }], 2024)[0].revenue).toBe(5);
+  });
+});

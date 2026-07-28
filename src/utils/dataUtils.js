@@ -26,6 +26,15 @@ for (const [field, aliases] of Object.entries(FIELD_ALIASES)) {
 
 const YOY_COLORS = ['#0F766E', '#D97706', '#94A3B8', '#2563EB', '#7C3AED', '#DC2626', '#EC4899'];
 
+// new Date('2024-03-01') is UTC midnight, which is still Feb 29 in the Americas.
+// Read year/month straight from the YYYY-MM-DD string so every timezone agrees.
+export function dateParts(value) {
+  const m = /^(\d{4})-(\d{2})/.exec(String(value ?? ''));
+  if (m) return { year: parseInt(m[1], 10), month: parseInt(m[2], 10) - 1 };
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? null : { year: d.getFullYear(), month: d.getMonth() };
+}
+
 function normalizeKey(key) {
   return String(key)
     .replace(/^\ufeff/, '')
@@ -132,15 +141,15 @@ export function formatPercent(value, decimals = 1) {
 
 export function getMonthlyRevenue(data, year = null) {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const filtered = year ? data.filter(d => new Date(d.date).getFullYear() === year) : data;
+  const filtered = year ? data.filter(d => dateParts(d.date)?.year === year) : data;
 
   const monthly = {};
   months.forEach((m, i) => { monthly[m] = { month: m, revenue: 0, profit: 0, orders: 0, index: i }; });
 
   filtered.forEach(row => {
-    const d = new Date(row.date);
-    if (isNaN(d.getTime())) return;
-    const m = months[d.getMonth()];
+    const p = dateParts(row.date);
+    if (!p) return;
+    const m = months[p.month];
     if (!monthly[m]) return;
     monthly[m].revenue += asNumber(row.sales);
     monthly[m].profit += asNumber(row.profit);
@@ -248,9 +257,9 @@ export function getCustomerData(data) {
 export function getYearlyComparison(data) {
   const years = {};
   data.forEach(row => {
-    const d = new Date(row.date);
-    if (isNaN(d.getTime())) return;
-    const y = d.getFullYear();
+    const p = dateParts(row.date);
+    if (!p) return;
+    const y = p.year;
     if (!years[y]) years[y] = { year: y, revenue: 0, profit: 0, orders: 0 };
     years[y].revenue += asNumber(row.sales);
     years[y].profit += asNumber(row.profit);
@@ -261,7 +270,7 @@ export function getYearlyComparison(data) {
 
 export function getAvailableYears(data) {
   const years = [...new Set(
-    data.map(r => new Date(r.date).getFullYear()).filter(y => !isNaN(y))
+    data.map(r => dateParts(r.date)?.year).filter(y => y !== undefined)
   )];
   return years.sort((a, b) => b - a);
 }
@@ -328,8 +337,7 @@ export function getPreviousYearKPIs(data) {
   if (years.length < 2) return getKPIs([]);
   const prevYear = years[1];
   return getKPIs(data.filter(r => {
-    const y = new Date(r.date).getFullYear();
-    return !isNaN(y) && y === prevYear;
+    return dateParts(r.date)?.year === prevYear;
   }));
 }
 
