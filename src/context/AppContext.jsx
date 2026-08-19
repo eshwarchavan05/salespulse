@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { SAMPLE_DATA } from '../data/generateData';
-import { getAvailableYears } from '../utils/dataUtils';
+import { getAvailableYears, dateParts } from '../utils/dataUtils';
 
 const AppContext = createContext(null);
 
@@ -59,9 +59,7 @@ export function AppProvider({ children }) {
 
   const filteredData = activeData.filter(row => {
     if (selectedYear !== 'all') {
-      const y = new Date(row.date).getFullYear();
-      if (isNaN(y)) return false;
-      return y === parseInt(selectedYear);
+      return dateParts(row.date)?.year === parseInt(selectedYear, 10);
     }
     return true;
   });
