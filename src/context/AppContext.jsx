@@ -57,12 +57,14 @@ export function AppProvider({ children }) {
     });
   }, [uploadedData, cleanedData]);
 
-  const filteredData = activeData.filter(row => {
+  // memoised: every page keys its own useMemo on filteredData, so a fresh
+  // array each render made them all recompute on any state change
+  const filteredData = useMemo(() => activeData.filter(row => {
     if (selectedYear !== 'all') {
       return dateParts(row.date)?.year === parseInt(selectedYear, 10);
     }
     return true;
-  });
+  }), [activeData, selectedYear]);
 
   const saveReport = useCallback((report) => {
     const reports = [...savedReports, { ...report, id: Date.now(), savedAt: new Date().toISOString() }];
