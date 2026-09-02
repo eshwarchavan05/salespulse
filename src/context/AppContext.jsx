@@ -6,8 +6,13 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem('sp_user');
-    return stored ? JSON.parse(stored) : null;
+    try {
+      const stored = localStorage.getItem('sp_user');
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      // corrupted value shouldn't white-screen the app
+      return null;
+    }
   });
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('sp_dark') === 'true');
   const [data, setData] = useState(SAMPLE_DATA);
