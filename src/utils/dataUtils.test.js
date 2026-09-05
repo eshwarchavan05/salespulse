@@ -83,3 +83,11 @@ describe('timezones', () => {
     expect(getMonthlyRevenue([{ date: '2024-01-01', sales: 5 }], 2024)[0].revenue).toBe(5);
   });
 });
+
+describe('zero revenue groups', () => {
+  it('margin and contribution are 0 instead of NaN', () => {
+    const rows = [{ sales: 0, profit: 0, region: 'North', product_category: 'Free' }];
+    expect(getRegionalData(rows)[0].margin).toBe(0);
+    expect(getCategoryData(rows)[0]).toMatchObject({ margin: 0, contribution: 0 });
+  });
+});

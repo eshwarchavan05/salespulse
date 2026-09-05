@@ -24,6 +24,11 @@ for (const [field, aliases] of Object.entries(FIELD_ALIASES)) {
   for (const alias of aliases) ALIAS_TO_FIELD[alias] = field;
 }
 
+// profit / revenue as a %, 0 when there is no revenue (avoids NaN / Infinity in charts)
+function marginOf(profit, revenue) {
+  return revenue > 0 ? parseFloat(((profit / revenue) * 100).toFixed(1)) : 0;
+}
+
 const YOY_COLORS = ['#0F766E', '#D97706', '#94A3B8', '#2563EB', '#7C3AED', '#DC2626', '#EC4899'];
 
 // new Date('2024-03-01') is UTC midnight, which is still Feb 29 in the Americas.
@@ -177,7 +182,7 @@ export function getRegionalData(data) {
     ...r,
     revenue: parseFloat(r.revenue.toFixed(2)),
     profit: parseFloat(r.profit.toFixed(2)),
-    margin: parseFloat(((r.profit / r.revenue) * 100).toFixed(1)),
+    margin: marginOf(r.profit, r.revenue),
   })).sort((a, b) => b.revenue - a.revenue);
 }
 
@@ -196,8 +201,8 @@ export function getCategoryData(data) {
     ...c,
     revenue: parseFloat(c.revenue.toFixed(2)),
     profit: parseFloat(c.profit.toFixed(2)),
-    margin: parseFloat(((c.profit / c.revenue) * 100).toFixed(1)),
-    contribution: parseFloat(((c.revenue / total) * 100).toFixed(1)),
+    margin: marginOf(c.profit, c.revenue),
+    contribution: total > 0 ? parseFloat(((c.revenue / total) * 100).toFixed(1)) : 0,
   })).sort((a, b) => b.revenue - a.revenue);
 }
 
@@ -216,7 +221,7 @@ export function getTopProducts(data, limit = 10) {
     ...p,
     revenue: parseFloat(p.revenue.toFixed(2)),
     profit: parseFloat(p.profit.toFixed(2)),
-    margin: parseFloat(((p.profit / p.revenue) * 100).toFixed(1)),
+    margin: marginOf(p.profit, p.revenue),
   })).sort((a, b) => b.revenue - a.revenue).slice(0, limit);
 }
 
