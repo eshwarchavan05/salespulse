@@ -91,3 +91,11 @@ describe('zero revenue groups', () => {
     expect(getCategoryData(rows)[0]).toMatchObject({ margin: 0, contribution: 0 });
   });
 });
+
+describe('toCSV', async () => {
+  const { toCSV } = await import('./dataUtils');
+  it('escapes quotes, commas and newlines the CSV way', () => {
+    const csv = toCSV([{ name: 'Desk, "Pro"', note: 'a\nb', n: 3 }]);
+    expect(csv).toBe('name,note,n\n"Desk, ""Pro""","a\nb",3');
+  });
+});

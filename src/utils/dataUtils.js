@@ -297,11 +297,23 @@ export function computeStats(arr) {
   return { mean: parseFloat(mean.toFixed(2)), median: parseFloat(median.toFixed(2)), mode: parseFloat((mode || 0).toFixed(2)), std: parseFloat(std.toFixed(2)), min: sorted[0], max: sorted[n - 1], count: n };
 }
 
+// RFC 4180: wrap in quotes when needed and double any embedded quotes.
+// (JSON.stringify escaped quotes as \" which spreadsheets don't understand.)
+export function csvCell(value) {
+  const s = String(value ?? '');
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function toCSV(data) {
+  if (!data.length) return '';
+  const headers = Object.keys(data[0]);
+  const rows = data.map(row => headers.map(h => csvCell(row[h])).join(','));
+  return [headers.map(csvCell).join(','), ...rows].join('\n');
+}
+
 export function downloadCSV(data, filename = 'export.csv') {
   if (!data.length) return;
-  const headers = Object.keys(data[0]);
-  const rows = data.map(row => headers.map(h => JSON.stringify(row[h] ?? '')).join(','));
-  const csv = [headers.join(','), ...rows].join('\n');
+  const csv = toCSV(data);
   const blob = new Blob([csv], { type: 'text/csv' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
