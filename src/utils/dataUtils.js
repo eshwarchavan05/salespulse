@@ -290,10 +290,12 @@ export function computeStats(arr) {
   const median = n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
   const variance = nums.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / n;
   const std = Math.sqrt(variance);
-  const mode = sorted.reduce((a, v, _, arr) => {
-    const count = arr.filter(x => x === v).length;
-    return count > (a.count || 0) ? { value: v, count } : a;
-  }, {}).value;
+  // single pass over the sorted values (the old filter-per-item version was O(n²))
+  let mode = sorted[0], best = 0, run = 0;
+  for (let i = 0; i < n; i++) {
+    run = i > 0 && sorted[i] === sorted[i - 1] ? run + 1 : 1;
+    if (run > best) { best = run; mode = sorted[i]; }
+  }
   return { mean: parseFloat(mean.toFixed(2)), median: parseFloat(median.toFixed(2)), mode: parseFloat((mode || 0).toFixed(2)), std: parseFloat(std.toFixed(2)), min: sorted[0], max: sorted[n - 1], count: n };
 }
 
