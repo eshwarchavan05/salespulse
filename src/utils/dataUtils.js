@@ -126,21 +126,31 @@ export function normalizeUploadedData(data) {
   });
 }
 
+// 1234567 -> "1.2M"; works for losses too (-2500 -> "-2.5K")
+function compactNumber(n) {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (abs >= 1000000) return `${sign}${(abs / 1000000).toFixed(1)}M`;
+  if (abs >= 1000) return `${sign}${(abs / 1000).toFixed(1)}K`;
+  return null;
+}
+
 export function formatCurrency(value, compact = false) {
   const n = asNumber(value);
-  if (compact && n >= 1000000) return `$${(n / 1000000).toFixed(1)}M`;
-  if (compact && n >= 1000) return `$${(n / 1000).toFixed(1)}K`;
+  const c = compact && compactNumber(n);
+  if (c) return c.startsWith('-') ? `-$${c.slice(1)}` : `$${c}`;
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 }
 
 export function formatNumber(value, compact = false) {
   const n = asNumber(value);
-  if (compact && n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
-  if (compact && n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+  const c = compact && compactNumber(n);
+  if (c) return c;
   return new Intl.NumberFormat('en-US').format(n);
 }
 
 export function formatPercent(value, decimals = 1) {
+  if (!Number.isFinite(value)) return '—';
   return `${value >= 0 ? '+' : ''}${value.toFixed(decimals)}%`;
 }
 

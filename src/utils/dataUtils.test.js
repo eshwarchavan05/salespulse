@@ -99,3 +99,16 @@ describe('toCSV', async () => {
     expect(csv).toBe('name,note,n\n"Desk, ""Pro""","a\nb",3');
   });
 });
+
+describe('formatting', async () => {
+  const { formatCurrency, formatNumber, formatPercent } = await import('./dataUtils');
+  it('compacts negatives', () => {
+    expect(formatCurrency(-2500, true)).toBe('-$2.5K');
+    expect(formatNumber(-1500000, true)).toBe('-1.5M');
+    expect(formatCurrency(1200000, true)).toBe('$1.2M');
+  });
+  it('formatPercent handles NaN', () => {
+    expect(formatPercent(NaN)).toBe('—');
+    expect(formatPercent(12.34)).toBe('+12.3%');
+  });
+});
