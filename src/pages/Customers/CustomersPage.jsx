@@ -8,7 +8,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { getCustomerData, formatCurrency, formatNumber, asNumber, normalizeCustomerType, dateParts } from '../../utils/dataUtils';
-import { MdPeople, MdPersonAdd, MdRepeat, MdStar, MdShoppingBag } from 'react-icons/md';
+import { MdPeople, MdPersonAdd, MdRepeat, MdStar } from 'react-icons/md';
 
 const PIE_COLORS = ['#0F766E', '#16A34A', '#D97706', '#2563EB'];
 

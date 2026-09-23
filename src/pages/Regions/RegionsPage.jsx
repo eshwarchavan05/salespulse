@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext';
 import ChartCard from '../../components/Cards/ChartCard';
 import { BarTooltip } from '../../components/Charts/Tooltip';
 import {
-  BarChart, Bar, RadarChart, Radar, PolarGrid, PolarAngleAxis,
+  BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Cell
 } from 'recharts';
 import { getRegionalData, formatCurrency, formatNumber, getStateData } from '../../utils/dataUtils';
@@ -22,14 +22,6 @@ export default function RegionsPage() {
   const worst = regional[regional.length - 1];
 
   const states = useMemo(() => getStateData(filteredData), [filteredData]);
-
-  const radarData = regional.map(r => ({
-    region: r.region,
-    revenue: Math.round(r.revenue / 1000),
-    profit: Math.round(r.profit / 1000),
-    orders: r.orders,
-    margin: r.margin,
-  }));
 
   return (
     <div className="space-y-6">

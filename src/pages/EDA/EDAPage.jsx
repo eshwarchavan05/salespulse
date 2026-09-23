@@ -7,7 +7,7 @@ import {
   ResponsiveContainer, ScatterChart, Scatter, ZAxis, Legend
 } from 'recharts';
 import { computeStats, getCategoryData, getRegionalData, getTopProducts, formatCurrency, formatNumber, asNumber } from '../../utils/dataUtils';
-import { MdLightbulb, MdBarChart, MdShowChart } from 'react-icons/md';
+import { MdLightbulb, MdBarChart } from 'react-icons/md';
 import { motion } from 'framer-motion';
 
 function StatRow({ label, value, format = 'num' }) {
@@ -89,7 +89,6 @@ export default function EDAPage() {
     const botReg = regions[regions.length - 1];
     const topProd = topProducts[0];
     const avgMargin = categories.reduce((s, c) => s + c.margin, 0) / categories.length;
-    const totalRev = categories.reduce((s, c) => s + c.revenue, 0);
     const highDiscount = filteredData.filter(r => asNumber(r.discount) >= 15).length;
     const pctHighDiscount = ((highDiscount / filteredData.length) * 100).toFixed(1);
 

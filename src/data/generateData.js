@@ -20,10 +20,6 @@ const customerTypes = ['New', 'Returning', 'VIP', 'Wholesale'];
 const firstNames = ['James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda', 'William', 'Barbara', 'David', 'Susan', 'Richard', 'Jessica', 'Joseph', 'Sarah', 'Thomas', 'Karen', 'Christopher', 'Lisa', 'Priya', 'Arjun', 'Wei', 'Ana', 'Carlos', 'Fatima', 'Omar', 'Nina', 'Luca', 'Sofia'];
 const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Wilson', 'Moore', 'Taylor', 'Anderson', 'Jackson', 'White', 'Harris', 'Martin', 'Thompson', 'Lee', 'Walker', 'Patel', 'Kim', 'Chen', 'Singh', 'Rivera', 'Torres', 'Nguyen', 'Murphy', 'Rossi', 'Okafor'];
 
-function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-function randFloat(min, max) { return parseFloat((Math.random() * (max - min) + min).toFixed(2)); }
-
 // Seed-based pseudo-random for deterministic data
 let seed = 42;
 function seededRand() {

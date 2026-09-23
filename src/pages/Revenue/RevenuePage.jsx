@@ -4,8 +4,8 @@ import ChartCard from '../../components/Cards/ChartCard';
 import StatCard from '../../components/Cards/StatCard';
 import { RevenueTooltip } from '../../components/Charts/Tooltip';
 import {
-  LineChart, Line, AreaChart, Area, BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ReferenceLine
+  LineChart, Line, AreaChart, Area,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { getMonthlyRevenue, getKPIs, formatCurrency, formatNumber, getPeriodChange, getYearOverYearComparison, getPreviousYearKPIs } from '../../utils/dataUtils';
 import { MdAttachMoney, MdTrendingUp, MdPieChart, MdBarChart } from 'react-icons/md';

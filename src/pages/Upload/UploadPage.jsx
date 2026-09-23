@@ -185,7 +185,7 @@ export default function UploadPage() {
                 { label: 'Columns', value: columns.length, icon: MdTableChart, color: 'text-success' },
                 { label: 'Missing Values', value: missing, icon: MdWarning, color: missing > 0 ? 'text-warning' : 'text-success' },
                 { label: 'Duplicate Rows', value: dupes, icon: MdWarning, color: dupes > 0 ? 'text-danger' : 'text-success' },
-              ].map((s, i) => (
+              ].map((s) => (
                 <div key={s.label} className="card p-4">
                   <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">{s.label}</p>
                   <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>

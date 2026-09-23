@@ -4,14 +4,12 @@ import StatCard from '../../components/Cards/StatCard';
 import ChartCard from '../../components/Cards/ChartCard';
 import { RevenueTooltip } from '../../components/Charts/Tooltip';
 import {
-  LineChart, Line, AreaChart, Area, BarChart, Bar,
+  AreaChart, Area, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { getMonthlyRevenue, getKPIs, getRegionalData, getCategoryData, formatCurrency, formatNumber, getPeriodChange, getYearlyComparison, getPreviousYearKPIs } from '../../utils/dataUtils';
 import { MdAttachMoney, MdTrendingUp, MdShoppingCart, MdReceiptLong } from 'react-icons/md';
 import { motion } from 'framer-motion';
-
-const COLORS = { accent: '#0F766E', revenue: '#0F766E', profit: '#16A34A', orders: '#D97706' };
 
 export default function DashboardPage() {
   const { filteredData, activeData } = useApp();

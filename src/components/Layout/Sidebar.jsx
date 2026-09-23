@@ -22,7 +22,7 @@ const dataItems = [
 ];
 
 export default function Sidebar() {
-  const { user, logout, darkMode } = useApp();
+  const { user, logout } = useApp();
   const navigate = useNavigate();
 
   const handleLogout = () => { logout(); navigate('/login'); };

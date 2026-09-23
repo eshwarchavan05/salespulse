@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { getKPIs, getRegionalData, getCategoryData, getTopProducts, getMonthlyRevenue, formatCurrency, formatNumber, downloadCSV, getDateRangeLabel } from '../../utils/dataUtils';
 import { MdDescription, MdDownload, MdSave, MdCheckCircle, MdPictureAsPdf, MdTableChart, MdGridOn } from 'react-icons/md';
-import { motion, AnimatePresence } from 'framer-motion';
 
 function ReportSection({ title, icon: Icon, children }) {
   return (
@@ -26,7 +25,7 @@ function MetricRow({ label, value, highlight = false }) {
 }
 
 export default function ReportsPage() {
-  const { filteredData, activeData, saveReport, savedReports, selectedYear, availableYears } = useApp();
+  const { filteredData, saveReport, savedReports, selectedYear, availableYears } = useApp();
   const [saved, setSaved] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
 
