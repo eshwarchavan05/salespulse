@@ -1,16 +1,19 @@
+import { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import Layout from './components/Layout/Layout';
 import LoginPage from './pages/Dashboard/LoginPage';
-import DashboardPage from './pages/Dashboard/DashboardPage';
-import RevenuePage from './pages/Revenue/RevenuePage';
-import ProductsPage from './pages/Products/ProductsPage';
-import RegionsPage from './pages/Regions/RegionsPage';
-import CustomersPage from './pages/Customers/CustomersPage';
-import ReportsPage from './pages/Reports/ReportsPage';
-import UploadPage from './pages/Upload/UploadPage';
-import DataCleaningPage from './pages/DataCleaning/DataCleaningPage';
-import EDAPage from './pages/EDA/EDAPage';
+
+// each page (and the chart code it needs) is fetched on first visit
+const DashboardPage = lazy(() => import('./pages/Dashboard/DashboardPage'));
+const RevenuePage = lazy(() => import('./pages/Revenue/RevenuePage'));
+const ProductsPage = lazy(() => import('./pages/Products/ProductsPage'));
+const RegionsPage = lazy(() => import('./pages/Regions/RegionsPage'));
+const CustomersPage = lazy(() => import('./pages/Customers/CustomersPage'));
+const ReportsPage = lazy(() => import('./pages/Reports/ReportsPage'));
+const UploadPage = lazy(() => import('./pages/Upload/UploadPage'));
+const DataCleaningPage = lazy(() => import('./pages/DataCleaning/DataCleaningPage'));
+const EDAPage = lazy(() => import('./pages/EDA/EDAPage'));
 
 function ProtectedRoute({ children }) {
   const { user } = useApp();
