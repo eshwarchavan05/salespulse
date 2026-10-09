@@ -37,7 +37,8 @@ export default function UploadPage() {
 
   const processFile = useCallback((f) => {
     if (!f) return;
-    if (!f.name.endsWith('.csv')) { setError('Only CSV files are supported.'); setStatus('error'); return; }
+    // "SALES.CSV" from Windows/Excel exports was rejected by the case-sensitive check
+    if (!f.name.toLowerCase().endsWith('.csv')) { setError('Only CSV files are supported.'); setStatus('error'); return; }
     setFile(f);
     setStatus('uploading');
     setError('');
