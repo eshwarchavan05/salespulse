@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { formatNumber, normalizeUploadedData } from '../../utils/dataUtils';
 
 const REQUIRED_FIELDS = ['date', 'sales'];
+// everything is parsed in the browser - very large files lock up the tab
+const MAX_FILE_MB = 25;
 const RECOMMENDED_FIELDS = ['order_id', 'customer_name', 'region', 'state', 'product_category', 'product_name', 'quantity', 'profit', 'discount', 'customer_type'];
 
 function countMissing(data) {
@@ -39,6 +41,11 @@ export default function UploadPage() {
     if (!f) return;
     // "SALES.CSV" from Windows/Excel exports was rejected by the case-sensitive check
     if (!f.name.toLowerCase().endsWith('.csv')) { setError('Only CSV files are supported.'); setStatus('error'); return; }
+    if (f.size > MAX_FILE_MB * 1024 * 1024) {
+      setError(`File is ${(f.size / 1024 / 1024).toFixed(1)} MB - please keep uploads under ${MAX_FILE_MB} MB.`);
+      setStatus('error');
+      return;
+    }
     setFile(f);
     setStatus('uploading');
     setError('');
