@@ -14,7 +14,12 @@ export function AppProvider({ children }) {
       return null;
     }
   });
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('sp_dark') === 'true');
+  // follow the OS theme until the user picks one
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('sp_dark');
+    if (saved !== null) return saved === 'true';
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  });
   const [data, setData] = useState(SAMPLE_DATA);
   const [uploadedData, setUploadedData] = useState(null);
   const [cleanedData, setCleanedData] = useState(null);
@@ -31,8 +36,13 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
-    localStorage.setItem('sp_dark', darkMode);
   }, [darkMode]);
+
+  // only an explicit toggle is remembered, so the OS default keeps applying until then
+  const chooseDarkMode = useCallback((value) => {
+    setDarkMode(value);
+    localStorage.setItem('sp_dark', String(value));
+  }, []);
 
   const login = useCallback((email, remember) => {
     const u = { email, name: email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, c => c.toUpperCase()), avatar: email[0].toUpperCase() };
@@ -84,7 +94,7 @@ export function AppProvider({ children }) {
   return (
     <AppContext.Provider value={{
       user, login, logout,
-      darkMode, setDarkMode,
+      darkMode, setDarkMode: chooseDarkMode,
       data, setData,
       uploadedData, setUploadedData,
       cleanedData, setCleanedData,
