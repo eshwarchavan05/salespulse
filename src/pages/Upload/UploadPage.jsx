@@ -3,9 +3,15 @@ import Papa from 'papaparse';
 import { useApp } from '../../context/AppContext';
 import { MdUploadFile, MdCheckCircle, MdError, MdClose, MdTableChart, MdWarning, MdInfo } from 'react-icons/md';
 import { motion, AnimatePresence } from 'framer-motion';
-import { formatNumber, normalizeUploadedData } from '../../utils/dataUtils';
+import { formatNumber, normalizeUploadedData, downloadCSV } from '../../utils/dataUtils';
 
 const REQUIRED_FIELDS = ['date', 'sales'];
+// two example rows with every column the dashboards understand
+const TEMPLATE_ROWS = [
+  { order_id: 'ORD-1001', date: '2024-01-15', customer_name: 'Jane Doe', customer_type: 'New', region: 'West', state: 'California', product_category: 'Technology', product_name: 'Wireless Mouse', quantity: 2, sales: 49.98, profit: 12.5, discount: 0 },
+  { order_id: 'ORD-1002', date: '2024-01-16', customer_name: 'Ravi Kumar', customer_type: 'Returning', region: 'East', state: 'New York', product_category: 'Office Supplies', product_name: 'Notebook Pack', quantity: 5, sales: 32.5, profit: 8.1, discount: 0.1 },
+];
+
 // everything is parsed in the browser - very large files lock up the tab
 const MAX_FILE_MB = 25;
 const RECOMMENDED_FIELDS = ['order_id', 'customer_name', 'region', 'state', 'product_category', 'product_name', 'quantity', 'profit', 'discount', 'customer_type'];
@@ -110,6 +116,13 @@ export default function UploadPage() {
       <div>
         <h2 className="page-title mb-1">Upload Your Data</h2>
         <p className="text-muted">Import a CSV file to analyze your own sales data across all dashboards.</p>
+        <button
+          type="button"
+          onClick={() => downloadCSV(TEMPLATE_ROWS, 'salespulse-template.csv')}
+          className="mt-2 text-sm font-medium text-accent hover:underline"
+        >
+          Download a template CSV
+        </button>
       </div>
 
       {/* Drop zone */}
