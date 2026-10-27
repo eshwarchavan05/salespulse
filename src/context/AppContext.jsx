@@ -60,7 +60,7 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     if (!uploadedData && !cleanedData) return;
-    const years = getAvailableYears(activeData);
+    const years = availableYears;
     if (!years.length) return;
     setDateRange({
       start: `${years[years.length - 1]}-01-01`,
@@ -70,7 +70,7 @@ export function AppProvider({ children }) {
       if (prev === 'all') return prev;
       return years.includes(parseInt(prev, 10)) ? prev : 'all';
     });
-  }, [uploadedData, cleanedData]);
+  }, [uploadedData, cleanedData, availableYears]);
 
   // memoised: every page keys its own useMemo on filteredData, so a fresh
   // array each render made them all recompute on any state change
