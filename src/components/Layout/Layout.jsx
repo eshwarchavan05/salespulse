@@ -1,5 +1,5 @@
-import { Suspense } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Suspense, useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { SkeletonCard, SkeletonChart } from '../Cards/Skeleton';
 
 function PageFallback() {
@@ -15,7 +15,25 @@ function PageFallback() {
 import Sidebar from './Sidebar';
 import Header from './Header';
 
+const TITLES = {
+  '/dashboard': 'Overview',
+  '/revenue': 'Revenue',
+  '/products': 'Products',
+  '/regions': 'Regions',
+  '/customers': 'Customers',
+  '/reports': 'Reports',
+  '/upload': 'Upload Data',
+  '/cleaning': 'Data Cleaning',
+  '/eda': 'EDA',
+};
+
 export default function Layout() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title = TITLES[pathname] ? `${TITLES[pathname]} · SalesPulse` : 'SalesPulse';
+  }, [pathname]);
+
   return (
     <div className="flex h-screen overflow-hidden bg-bg-main dark:bg-slate-950">
       <Sidebar />
