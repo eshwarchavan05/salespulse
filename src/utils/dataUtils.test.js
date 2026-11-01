@@ -112,3 +112,22 @@ describe('formatting', async () => {
     expect(formatPercent(12.34)).toBe('+12.3%');
   });
 });
+
+describe('dateParts', async () => {
+  const { dateParts } = await import('./dataUtils');
+  it('reads ISO strings without timezone shifts', () => {
+    expect(dateParts('2024-01-01')).toEqual({ year: 2024, month: 0 });
+    expect(dateParts('2024-12-31T23:59:00Z')).toEqual({ year: 2024, month: 11 });
+  });
+  it('returns null for junk', () => {
+    expect(dateParts('not a date')).toBeNull();
+    expect(dateParts(undefined)).toBeNull();
+  });
+});
+
+describe('normalizeUploadedData dates', () => {
+  it('keeps ISO datetimes as plain dates', () => {
+    const [row] = normalizeUploadedData([{ date: '2024-07-04 18:30:00' }]);
+    expect(row.date).toBe('2024-07-04');
+  });
+});
