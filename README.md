@@ -21,8 +21,21 @@ Open http://localhost:5173 — use demo login button or `demo@salespulse.io`.
 - **Reports** — Executive summary, CSV export, save + print-to-PDF
 
 ## Tech Stack
-React 18, Vite, Tailwind CSS 3, Recharts, Framer Motion, React Router v6, React Icons, PapaParse
+React 19, Vite, Tailwind CSS 3, Recharts 3, Framer Motion, React Router 7, React Icons, PapaParse, Vitest
 
 ## Sample Data
 5,000 seeded rows · 2022–2024 · 5 regions · 7 categories · 12 fields
-# salespulse
+
+## Your own data
+- Grab the template from **Upload → Download a template CSV**; only `date` and `sales` are required.
+- Column names are matched loosely (`Revenue`, `Order Date`, `Qty`, `Segment`… all work).
+- Dates may be ISO (`2024-03-15`), US (`03/15/2024`) or day-first (`25/12/2024`).
+- Files are parsed in the browser and never uploaded anywhere (25 MB limit).
+
+## Scripts
+```bash
+npm run dev      # start Vite
+npm run build    # production build (pages are code-split)
+npm test         # vitest - data parsing and aggregation tests
+npm run lint     # oxlint
+```
