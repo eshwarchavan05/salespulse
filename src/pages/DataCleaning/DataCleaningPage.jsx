@@ -4,6 +4,8 @@ import { MdCleaningServices, MdCheckCircle, MdWarning, MdInfo } from 'react-icon
 import { motion } from 'framer-motion';
 import { formatNumber, downloadCSV, normalizeUploadedData } from '../../utils/dataUtils';
 
+const NUMERIC_COLUMNS = new Set(['sales', 'profit', 'quantity', 'discount']);
+
 function applyCleans(data, opts) {
   let cleaned = [...data];
   const log = [];
@@ -32,12 +34,13 @@ function applyCleans(data, opts) {
       const r = { ...row };
       Object.keys(r).forEach(k => {
         if (r[k] === '' || r[k] === null || r[k] === undefined) {
-          r[k] = 'N/A'; count++;
+          // numbers get 0 so sums/averages still work; text gets "N/A"
+          r[k] = NUMERIC_COLUMNS.has(k) ? 0 : 'N/A'; count++;
         }
       });
       return r;
     });
-    log.push({ type: 'info', msg: `Filled ${count} missing values with "N/A"` });
+    log.push({ type: 'info', msg: `Filled ${count} missing values (0 for numbers, "N/A" for text)` });
   }
 
   if (opts.trimStrings || opts.normalizeNums || opts.standardizeDates) {
